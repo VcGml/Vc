@@ -3,7 +3,7 @@
 
 [Script]
 B站每日任务 = type=cron,cronexp=30 7 * * *,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/BiliBili.js
-B站获取Cookie = type=http-request,pattern=^https:\/\/(app|api)\.bilibili\.com\/,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/BiliBili.js
+B站获取Cookie = type=http-request,pattern=^https:\/\/(app|api|m|www)\.bilibili\.com\/,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/BiliBili.js
 
 [MITM]
-hostname= %APPEND% app.bilibili.com, api.bilibili.com, m.bilibili.com
+hostname= %APPEND% app.bilibili.com, api.bilibili.com, m.bilibili.com, www.bilibili.com
