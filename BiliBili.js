@@ -135,7 +135,7 @@ const baseHeaders = {
 			}
 			persistentStore(config)
 		} else {
-			$.msg($.name, "- 未发现有效cookie信息")
+			return
 		}
 	} else {
 		await signBiliBili()
