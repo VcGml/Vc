@@ -71,6 +71,7 @@ const string2object = cookie => {
 const isNotComplete = exec_times => 
 	config.user.num === 0 ||
 	config.watch.num === 0 ||
+	config.share.num === 0 ||
 	(config.coins.num < exec_times * 10 && Math.floor(config.user.money) > 5)
 
 const generateSign = body => md5(
@@ -163,6 +164,7 @@ async function signBiliBili() {
 				let card = $.toObj(item.card)
 				short_link = encodeURIComponent(card?.short_link_v2.replace(/\\\//g, '/'))
 				await watch(item.desc.rid, item.desc.bvid, card.cid)
+				await share(item.desc.rid, card.cid, short_link)
 			} else {
 				$.log("- 获取视频失败,请重试或寻求帮助")
 			}
@@ -236,7 +238,7 @@ async function signBiliBili() {
 			} 
 		}
 		flag = !isNotComplete(exec_times)
-		let title = `${$.name} 登录${config.user.num}/观看${config.watch.num}${flag ? "已完成" : "未完成"}`
+		let title = `${$.name} 登录${config.user.num}/观看${config.watch.num}/分享${config.share.num}${flag ? "已完成" : "未完成"}`
 		$.log(`#### ${title}`)
 		$.log(`- 登录时间: ${config.user.time || "暂无"}`)
 		$.log(`- 观看时间: ${config.watch.time || "暂无"}`)
@@ -247,7 +249,7 @@ async function signBiliBili() {
 			title: `${$.name} [${config.user.uname}]`,
 			subTitle: `${flag ? "✅任务完成" : "❗️有未完成的任务"}`,
 			content:
-				`任务:登录(观看)${check("watch") ? "失败" : "+10exp"}\n` +
+				`任务:登录(观看)${check("watch") ? "失败" : "+10exp"} 分享${check("share") ? "失败" : "+5exp"}\n` +
 				`经验:当前${config.user.level_info.current_exp}/下级${config.user.level_info.next_exp}/满级28800\n` +
 				`等级:当前${config.user.level_info.current_level}级 升满级最快需${Math.max(0, Math.ceil(config.user.v6_exp / 65))}天` + vipMessage
 		}
