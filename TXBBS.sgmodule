@@ -1,0 +1,11 @@
+#!name=微信提现笔笔省领券
+#!desc=每天自动领取提现券。开启 MITM 后打开微信「微信支付提现笔笔省」小程序自动捕获登录。
+#!category=微信
+#!author=VcGml
+
+[Script]
+提现笔笔省_获取登录 = type=http-request,pattern=^https://discount\.wxpapp\.wechatpay\.cn/,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/TXBBS.js,script-update-interval=0,timeout=120
+提现笔笔省_定时 = type=cron,cronexp="5 9 * * *",script-path=https://raw.githubusercontent.com/VcGml/Vc/main/TXBBS.js,script-update-interval=0,timeout=120,wake-system=1
+
+[MITM]
+hostname = %APPEND% discount.wxpapp.wechatpay.cn
