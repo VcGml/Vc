@@ -74,7 +74,7 @@ async function run() {
   if (!auth.u) return { ok: false, lines: ["还没有 Cookie", "开启 MITM 后打开一次网易云音乐 App"] };
   const lines = [];
   const _push = lines.push.bind(lines);
-  lines.push = (...items) => { items.forEach((i) => console.log("[合伙人] " + i)); return _push(...items); };
+  lines.push = (...items) => { items.forEach((i) => console.log("[网易云签到] " + i)); return _push(...items); };
   await ensureCsrf(auth, lines);
   lines.push("Cookie 字段 " + auth.cookie.split(";").filter(Boolean).length + " 个" +
              (auth.cookie.split(";").filter(Boolean).length > 2 ? "（含设备标识）" : "（仅 MUSIC_U/__csrf，建议打开一次 App 重抓）"));
