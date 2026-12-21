@@ -4,7 +4,6 @@
  * 用法：开启 MITM 后分别登录两个京东账号进「赚话费」页，自动按 pt_pin 捕获 Cookie
  */
 const KEY_COOKIES = "JDHUAFEI_COOKIES";
-const KEY_AUTOSIGN = "JDHUAFEI_AUTOSIGN";
 const KEY_DEVICES = "JDHUAFEI_DEVICES";
 const TITLE = "京东赚话费";
 const JD_UA = "jdapp;iPhone;10.1.0;13.5;network/wifi;model/iPhone11,6;appBuild/167774;jdSupportDarkMode/0;Mozilla/5.0 (iPhone; CPU iPhone OS 13_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148;supportJDSHWK/1";
@@ -58,33 +57,11 @@ function capture() {
     if (after !== ($persistentStore.read(KEY_COOKIES) || "")) {
       $persistentStore.write(after, KEY_COOKIES);
       console.log("[" + TITLE + "] Cookie 已更新（" + arr.length + "/2 个账号）");
+      if (typeof $notification !== "undefined")
+        $notification.post(TITLE, "Cookie 已更新（" + arr.length + "/2 个账号）", "每天 09:00 自动签到赚话费积分");
     }
-    autoSignOnCapture(val, pin);
-    return;
   }
   $done({});
-}
-
-function autoSignOnCapture(cookie, pin) {
-  const today = new Date().toDateString();
-  let rec = {}; try { rec = JSON.parse($persistentStore.read(KEY_AUTOSIGN) || "{}"); } catch (e) {}
-  const r = rec[pin] || {};
-  if (r.date === today) { $done({}); return; }
-  if (r.attempt && Date.now() - r.attempt < 30 * 60 * 1000) { $done({}); return; }
-  rec[pin] = { attempt: Date.now() };
-  $persistentStore.write(JSON.stringify(rec), KEY_AUTOSIGN);
-  curAcct = ({ "jd_4e64556b5c933": "维", "jd_EoEwNNcnZgSv": "洛" })[pinOf(cookie)] || pinOf(cookie);
-  const lines = [];
-  console.log("[" + TITLE + "] 抓取到 Cookie，自动签到【" + curAcct + "】");
-  signOne(cookie, lines).then((ok) => {
-    if (ok) {
-      rec[pin] = { date: today, attempt: Date.now() };
-      $persistentStore.write(JSON.stringify(rec), KEY_AUTOSIGN);
-    }
-    if (typeof $notification !== "undefined")
-      $notification.post(TITLE, ok ? "抓取后已自动签到" : "抓取后自动签到未完成", "【" + curAcct + "】" + lines.join("\n"));
-    $done({});
-  }).catch((e) => { console.log("[" + TITLE + "] 自动签到异常 " + (e && e.message ? e.message : e)); $done({}); });
 }
 
 function finish(result) {
