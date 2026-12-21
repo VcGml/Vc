@@ -1,0 +1,11 @@
+#!name=京东赚话费签到双账号
+#!desc=每天自动赚话费签到，双账号。开启 MITM 后分别登录两个京东账号进「赚话费」页自动捕获 Cookie。
+#!category=京东
+#!author=VcGml
+
+[Script]
+京东赚话费_获取Cookie = type=http-request,pattern=^https://api\.m\.jd\.com/,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/JDHF6.js,timeout=10
+京东赚话费_定时 = type=cron,cronexp="0 9 * * *",script-path=https://raw.githubusercontent.com/VcGml/Vc/main/JDHF6.js,timeout=120,wake-system=1
+
+[MITM]
+hostname = %APPEND% api.m.jd.com
