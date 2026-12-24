@@ -222,10 +222,6 @@ async function run() {
   lines.push = (...items) => { items.forEach((i) => console.log("[VIP] " + i)); return _push(...items); };
   await ensureCsrf(auth, lines);
   const act = async (name, fn) => { try { const r = await fn(); lines.push(name + " " + (r && r.code===200 ? "已完成" : "code=" + (r&&r.code))); } catch(e){ lines.push(name + " 失败 " + e.message); } };
-  await act("浏览会员中心", () => weapiPost(auth, "https://music.163.com/weapi/vipnewcenter/app/level/task/external", {type:1}));
-  await act("浏览云贝中心", () => weapiPost(auth, "https://music.163.com/weapi/usertool/yunbei/center/attention", {}));
-  await act("访问商城", () => weapiPost(auth, "https://music.163.com/weapi/yunbei/task/visit/mall", {}));
-  await act("分享歌曲", () => weapiPost(auth, "https://music.163.com/weapi/share/friends/resource", {type:"song", id:65528}));
   await act("一键领取", () => weapiPost(auth, "https://music.163.com/weapi/vipnewcenter/app/level/task/reward/getall", {}));
   return { ok: true, lines };
 }
