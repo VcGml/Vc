@@ -1,9 +1,0 @@
-#!name=网易云云贝任务
-#!desc=每天自动做云贝任务并领取：分享歌曲、浏览会员中心、访问商城、领取已完成任务云贝
-#!author=Vc
-
-[Script]
-云贝任务_定时 = type=cron,cronexp=10 0 * * *,timeout=300,wake-system=1,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/Yunbei.js
-
-[MITM]
-hostname = %APPEND% interfacepc.music.163.com, music.163.com, interface.music.163.com, interface3.music.163.com
