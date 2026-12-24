@@ -1,9 +1,0 @@
-#!name=云贝探查4
-#!desc=记录领取请求
-#!author=Vc
-
-[Script]
-云贝探查4 = type=http-request,pattern=^https?:\/\/(ipv4|interface\d?|interfacepc)?\.?music\.163\.com\/,requires-body=1,timeout=10,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/YunbeiProbe4.js
-
-[MITM]
-hostname = %APPEND% interfacepc.music.163.com, music.163.com, interface.music.163.com, interface3.music.163.com, interface9.music.163.com, ipv4.music.163.com
