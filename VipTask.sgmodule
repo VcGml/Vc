@@ -1,6 +1,0 @@
-#!name= VIP成长任务
-#!desc= 一键领取VIP成长值
-[Script]
-VIP成长任务 = type=cron,cronexp="8 0 * * *",script-path=https://raw.githubusercontent.com/VcGml/Vc/main/VipTask.js,timeout=120,wake-system=1
-[MITM]
-hostname = %APPEND% interface.music.163.com, interface3.music.163.com
