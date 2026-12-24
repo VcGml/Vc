@@ -237,7 +237,7 @@ async function run() {
     ["待领任务", "/api/usertool/task/todo/query/v2"],
     ["云贝首页", "/api/new/yunbei/new/user/task/homepage/info"],
   ]) {
-    try { const r = await xeapiPost(auth, path, {}); lines.push(name + " code=" + r.code + " " + JSON.stringify(r.data || r).slice(0, 160)); }
+    try { const r = await xeapiPost(auth, path, {}); lines.push(name + " code=" + (r && r.code) + " " + JSON.stringify(r.data || r).slice(0, 160)); }
     catch (e) { lines.push(name + " 失败 " + e.message); }
     await sleep(1);
   }
@@ -319,7 +319,7 @@ function xeapiPost(auth, apiPath, payload) {
   const params = bytesToHex(aesEcbEncrypt(utf8Bytes(data), utf8Bytes("e82ckenh8dichen8"))).toUpperCase();
   return new Promise((resolve, reject) => {
     $httpClient.post({
-      url: "https://interface3.music.163.com/xeapi" + apiPath.replace(/^\/api/, ""),
+      url: "https://interface3.music.163.com/xeapi" + apiPath,
       headers: { "Content-Type": "application/x-www-form-urlencoded", "Cookie": auth.cookie,
                  "User-Agent": "NeteaseMusic/9.1.65 (iPhone; iOS 18.0; Scale/3.00)", "Referer": "https://music.163.com/" },
       body: "params=" + params, timeout: 20,
