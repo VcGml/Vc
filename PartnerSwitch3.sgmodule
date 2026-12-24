@@ -1,0 +1,14 @@
+#!name=网易云音乐合伙人任务（任务开关版）
+#!desc=每天自动签到、听歌上报、评分、评论。开启 MITM 后打开一次网易云音乐 App 自动捕获 Cookie。任务开关在模块参数里改，1开0关，默认全开：signDaily每日签到 signYunbei云贝签到 note配图笔记 vip黑胶打卡 rate合伙人打分。
+#!category=网易云
+#!author=VcGml
+#!arguments=signDaily:"1",signYunbei:"1",note:"1",vip:"1",rate:"1"
+#!arguments-desc=signDaily: 每日签到开关，1开0关\nsignYunbei: 云贝签到开关，1开0关\nnote: 发布配图笔记后删除开关，1开0关\nvip: 黑胶乐签/会员打卡开关，1开0关\nrate: 合伙人听歌打分带留言开关，1开0关
+
+[Script]
+合伙人任务开关 = type=http-request,pattern=^https?://music\.163\.com/partner-settings,timeout=10,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/PartnerSwitch3.js
+音乐合伙人_获取Cookie = type=http-request,pattern=^https://((interface3?|interfacepc)\.music\.163\.com|music\.163\.com)/(?!wyy-settings|partner-settings),script-path=https://raw.githubusercontent.com/VcGml/Vc/main/PartnerSwitch3.js,timeout=10
+音乐合伙人_定时 = type=cron,cronexp="10 8 * * *",script-path=https://raw.githubusercontent.com/VcGml/Vc/main/PartnerSwitch3.js,timeout=600,wake-system=1,argument=score=3&extra=5&wait=17&comment=1&signDaily={{{signDaily}}}&signYunbei={{{signYunbei}}}&note={{{note}}}&vip={{{vip}}}&rate={{{rate}}}
+
+[MITM]
+hostname = %APPEND% interface.music.163.com, interface3.music.163.com, interfacepc.music.163.com, music.163.com
