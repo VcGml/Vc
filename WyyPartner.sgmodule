@@ -2,7 +2,7 @@
 #!desc= 网易云音乐全面净化(自定义)去广告@Yu9191
 #!system= ios
 #!category= 网易云音乐
-#!arguments= 隐藏底部标签开关↓:--,发现:0,漫游:1,笔记:0,关注:1,搜索:1,首页自定义名称:0,我的自定义名称:0,漫游自定义名称:0,笔记自定义名称:0,发现自定义名称:0,隐藏顶部标签开关↓:--,心动:1,音乐:0,播客:0,听书:0,活动Tab:0,隐藏首页卡片开关↓:--,问候语:0,每日推荐:0,推荐歌单:0,最近常听:0,音乐合伙人:0,雷达歌单:1,排行榜:0,推荐专属歌单:0,你的专属歌单:1,私房推荐歌曲:1,红心相似歌曲:1,合伙人任务开关↓:--,每日签到:1,云贝签到:1,配图笔记:1,黑胶打卡:1,合伙人打分:1
+#!arguments= 隐藏底部标签开关↓:--,发现:0,漫游:1,笔记:0,关注:1,搜索:1,首页自定义名称:0,我的自定义名称:0,漫游自定义名称:0,笔记自定义名称:0,发现自定义名称:0,隐藏顶部标签开关↓:--,心动:1,音乐:0,播客:0,听书:0,活动Tab:0,隐藏首页卡片开关↓:--,问候语:0,每日推荐:0,推荐歌单:0,最近常听:0,音乐合伙人:0,雷达歌单:1,排行榜:0,推荐专属歌单:0,你的专属歌单:1,私房推荐歌曲:1,红心相似歌曲:1,合伙人任务开关↓:--,每日签到:1,会员签到:1,云贝签到:1,配图笔记:1,合伙人打分:1
 #!arguments-desc= 底部Tab: 1=隐藏, 0=显示\n自定义名称: 留空则保持原名，填写则替换显示\n顶部Tab: 0=隐藏, 1=显示 (默认只留 心动 + 推荐)\n首页卡片: 1=显示, 0=隐藏\n合伙人任务开关: 1=开, 0=关（App内去广告设置页拨动优先）
 #!date= 2026-11-25
 #!icon= https://raw.githubusercontent.com/githubdulong/Script/master/BabyBackup/icons/netease.png
@@ -43,7 +43,7 @@
 # 合伙人抓取 Cookie
 音乐合伙人_获取Cookie = type=http-request,pattern=^https://((interface3?|interfacepc)\.music\.163\.com|music\.163\.com)/(?!wyy-settings|partner-settings),script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyPartnerTask.js,timeout=10
 # 合伙人定时任务
-音乐合伙人_定时 = type=cron,cronexp="7 0 * * *",script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyPartnerTask.js,timeout=600,wake-system=1,argument=score=3&extra=5&wait=17&comment=1&signDaily={{{每日签到}}}&signYunbei={{{云贝签到}}}&note={{{配图笔记}}}&vip={{{黑胶打卡}}}&rate={{{合伙人打分}}}
+音乐合伙人_定时 = type=cron,cronexp="7 0 * * *",script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyPartnerTask.js,timeout=600,wake-system=1,argument=score=3&extra=5&wait=17&comment=1&signDaily={{{每日签到}}}&signYunbei={{{云贝签到}}}&note={{{配图笔记}}}&vip={{{会员签到}}}&rate={{{合伙人打分}}}
 
 [Rule]
 DOMAIN,iadmusicmat.music.126.net,REJECT-NO-DROP
