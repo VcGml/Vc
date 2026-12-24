@@ -356,6 +356,7 @@ async function run() {
       lines.push("点赞乐评 已完成 " + done + "/7 歌曲：" + sname);
     }
   } catch (e) { lines.push("点赞乐评 失败 " + e.message); }
+  try { await weapiPost(auth, "https://music.163.com/weapi/vipnewcenter/app/level/task/reward/getall", {}); } catch(e) {}
   if (!CFG.rate) { lines.push("合伙人评分 已关闭"); return { ok: true, lines }; }
 
   // 2) 基础任务：听歌 + 评分 + 评论
