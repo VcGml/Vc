@@ -222,10 +222,10 @@ async function run() {
   lines.push = (...items) => { items.forEach((i) => console.log("[VIP] " + i)); return _push(...items); };
   await ensureCsrf(auth, lines);
   try {
-    const list = await weapiPost(auth, "https://music.163.com/weapi/vipnewcenter/app/level/task/newlist", {});
+    const list = await eapiPost(auth, "/api/vip-center-bff/task/list", {});
     lines.push("任务列表 code=" + list.code);
     const tasks = (list.data && (list.data.tasks || list.data.list)) || list.tasks || [];
-    (list.data.taskList||[]).forEach(g=>{lines.push(g.seqName);(g.taskItems||[]).forEach(t=>{const c=t.currentInfo||{};lines.push(c.action+" 状态"+c.status+" type"+c.actionType);});});
+    lines.push(JSON.stringify(list).slice(0,2500));
     tasks.forEach(t => lines.push((t.taskName||t.name||t.id) + " 状态" + (t.status ?? t.taskStatus ?? "?")));
   } catch(e){ lines.push("列表失败 " + e.message); }
   try {
