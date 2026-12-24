@@ -3,7 +3,7 @@
 #!author=Vc
 
 [Script]
-AI小助理文案 = type=http-response,pattern=^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/x?e?api\/.*(rep-agent|ai|link\/position\/show\/resource|batch),requires-body=1,max-size=0,timeout=20,binary-body-mode=1,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/AITest.js
+AI小助理文案 = type=http-response,pattern=^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/x?e?api\/,requires-body=1,max-size=0,timeout=20,binary-body-mode=1,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/AITest.js
 
 [MITM]
 hostname = %APPEND% interfacepc.music.163.com, music.163.com, interface.music.163.com, interface3.music.163.com, interface9.music.163.com, ipv4.music.163.com
