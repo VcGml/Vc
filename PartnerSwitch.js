@@ -74,8 +74,66 @@ function settingsPage() {
   return $done({ response: { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" }, body: html } });
 }
 
+/* 「我的」页注入「合伙人任务开关」入口，参考去广告模块做法；失败原样放行 */
+function injectEntry() {
+  try {
+    let body = $response.body;
+    let bytes = body instanceof ArrayBuffer ? Array.from(new Uint8Array(body))
+      : Array.isArray(body) ? body : utf8Bytes(String(body || ""));
+    let text = bytes.map((b) => String.fromCharCode(b)).join("");
+    let encrypted = false;
+    let obj = null;
+    try { obj = JSON.parse(text); } catch (e) {}
+    if (!obj) {
+      const dec = aesEcbDecrypt(bytes, utf8Bytes("e82ckenh8dichen8"));
+      text = decodeURIComponent(escape(dec.map((b) => String.fromCharCode(b)).join("")));
+      obj = JSON.parse(text);
+      encrypted = true;
+    }
+    const entryUrl = "orpheus://openurl?url=" + encodeURIComponent("https://music.163.com/partner-settings");
+    let inserted = 0;
+    const walk = (node, depth) => {
+      if (!node || typeof node !== "object" || depth > 8 || inserted) return;
+      if (Array.isArray(node)) {
+        const codes = node.map((it) => it && (it.code || (it.sideBarItemData3 && it.sideBarItemData3.code)));
+        if (codes.indexOf("partner_switch") >= 0) { inserted = 1; return; }
+        const idx = codes.indexOf("creator");
+        if (idx >= 0) {
+          const base = node[idx] || {};
+          if (base.sideBarItemData3) {
+            node.splice(idx + 1, 0, Object.assign({}, base, {
+              sideBarItemData3: Object.assign({}, base.sideBarItemData3,
+                { code: "partner_switch", name: "合伙人任务开关", description: "", url: entryUrl }),
+            }));
+          } else {
+            node.splice(idx + 1, 0, Object.assign({}, base,
+              { code: "partner_switch", s_cid: "partner_switch", subTitle: "", name: "合伙人任务开关", url: entryUrl }));
+          }
+          inserted = 1;
+          return;
+        }
+      }
+      Object.values(node).forEach((v) => walk(v, depth + 1));
+    };
+    walk(obj, 0);
+    if (!inserted) return $done({});
+    const outText = JSON.stringify(obj);
+    if (encrypted) {
+      const enc = aesEcbEncrypt(utf8Bytes(outText), utf8Bytes("e82ckenh8dichen8"));
+      return $done({ body: new Uint8Array(enc).buffer });
+    }
+    return $done({ body: outText });
+  } catch (e) {
+    console.log("[合伙人] 入口注入失败，原样放行: " + e.message);
+    return $done({});
+  }
+}
+
 if (typeof $request !== "undefined" && $request && ($request.url || "").indexOf("/partner-settings") >= 0) {
   settingsPage();
+} else if (typeof $response !== "undefined" && $response && typeof $request !== "undefined" &&
+           ($request.url || "").indexOf("link/position/show/resource") >= 0) {
+  setTimeout(injectEntry, 0);
 } else if (typeof $request !== "undefined" && $request && $request.headers && !isPanel) {
   captureFromRequest();
 } else if (typeof $persistentStore !== "undefined") {
@@ -623,6 +681,52 @@ function aesEcbEncrypt(dataBytes, keyBytes) {
   const out = [];
   for (let i = 0; i < data.length; i += 16)
     out.push.apply(out, aesEncryptBlock(data.slice(i, i + 16), roundKeys));
+  return out;
+}
+
+/* ---------------- AES-128 ECB 解密（设置入口注入用） ---------------- */
+function aesDecryptBlock(block, roundKeys) {
+  if (!aesDecryptBlock._inv) {
+    const inv = new Array(256);
+    AES_SBOX.forEach((v, i) => { inv[v] = i; });
+    aesDecryptBlock._inv = inv;
+  }
+  const AES_INV_SBOX = aesDecryptBlock._inv;
+  const s = block.slice();
+  const addRound = (r) => { for (let i = 0; i < 16; i++) s[i] ^= roundKeys[r * 16 + i]; };
+  const mul = (a, b) => {
+    let r = 0;
+    while (b) { if (b & 1) r ^= a; a = ((a << 1) ^ (a & 0x80 ? 0x1b : 0)) & 0xff; b >>= 1; }
+    return r;
+  };
+  addRound(10);
+  for (let round = 9; round >= 0; round--) {
+    const t = s.slice();
+    for (let row = 0; row < 4; row++)
+      for (let col = 0; col < 4; col++)
+        s[col * 4 + row] = t[((col - row + 4) % 4) * 4 + row];
+    for (let i = 0; i < 16; i++) s[i] = AES_INV_SBOX[s[i]];
+    addRound(round);
+    if (round > 0) {
+      for (let col = 0; col < 4; col++) {
+        const a = s.slice(col * 4, col * 4 + 4);
+        s[col * 4 + 0] = mul(a[0], 14) ^ mul(a[1], 11) ^ mul(a[2], 13) ^ mul(a[3], 9);
+        s[col * 4 + 1] = mul(a[0], 9) ^ mul(a[1], 14) ^ mul(a[2], 11) ^ mul(a[3], 13);
+        s[col * 4 + 2] = mul(a[0], 13) ^ mul(a[1], 9) ^ mul(a[2], 14) ^ mul(a[3], 11);
+        s[col * 4 + 3] = mul(a[0], 11) ^ mul(a[1], 13) ^ mul(a[2], 9) ^ mul(a[3], 14);
+      }
+    }
+  }
+  return s;
+}
+
+function aesEcbDecrypt(dataBytes, keyBytes) {
+  const roundKeys = aesKeyExpand(keyBytes);
+  const out = [];
+  for (let i = 0; i + 16 <= dataBytes.length; i += 16)
+    out.push.apply(out, aesDecryptBlock(dataBytes.slice(i, i + 16), roundKeys));
+  const pad = out[out.length - 1];
+  if (pad > 0 && pad <= 16) out.length -= pad;
   return out;
 }
 
