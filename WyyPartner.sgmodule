@@ -54,8 +54,7 @@ DOMAIN,httpdns.music.163.com,REJECT-NO-DROP
 
 [Map Local]
 ^https?:\/\/(ipv4|interface\d?)\.music\.163.com\/x?e?api\/ad data-type=text data="{}"
-^https?:\/\/interface\d?\.music\.163\.com\/[wx]?e?api\/(?:side-bar\/mini-program\/music-service\/account|delivery\/(batch-deliver|deliver)|moment\/tab\/info\/get) data-type=text data="{}"
-^https?:\/\/music\.163\.com\/x?eapi\/delivery\/(batch-deliver|deliver) data-type=text data="{}"
+^https?:\/\/interface\d?\.music\.163\.com\/[wx]?e?api\/(?:side-bar\/mini-program\/music-service\/account|moment\/tab\/info\/get) data-type=text data="{}"
 ^https?:\/\/interface\d?\.music\.163\.com\/x?eapi\/(?:resource\/comments?\/musiciansaid|community\/friends\/fans-group\/artist\/group\/get|user\/sub\/artist|music\/songshare\/text\/recommend\/get|mine\/applet\/redpoint|resniche\/position\/play\/new\/get) data-type=text data="{}"
 ^https?:\/\/interface\d?\.music\.163.com\/[wx]?e?api\/search\/default data-type=text data="{}"
 ^https?:\/\/interface\d?\.music\.163.com\/[wx]?e?api\/(?:search\/(chart|rcmd\/keyword|specialkeyword)|resource-exposure\/|activity\/bonus\/playpage\/time\/query) data-type=text data="{}"
