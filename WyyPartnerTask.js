@@ -189,8 +189,7 @@ function savePair(cookieStr) {
       (oldFull.indexOf(u) < 0 || String(cookieStr).length >= oldFull.length))
     $persistentStore.write(String(cookieStr), KEY_FULL);
   if (csrf) $persistentStore.write(csrf, KEY_CSRF);
-  if (u !== old && typeof $notification !== "undefined")
-    $notification.post("网易云" + TITLE, "Cookie 已更新", "每天 08:10 自动听歌评分评论签到");
+  // Cookie 静默更新，不弹通知（MUSIC_U 经常变，弹通知会刷屏）
 }
 
 function captureFromRequest() {
