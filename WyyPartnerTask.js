@@ -261,7 +261,9 @@ async function run() {
         if (r.code === 200) done++;
         await sleep(2 + Math.floor(Math.random() * 3));
       }
-      lines.push("点赞乐评 成功 " + done + "/7");
+      let sname = songId;
+      try { const det = await wp("https://music.163.com/weapi/v3/song/detail", { c: JSON.stringify([{ id: songId }]) }); const s = (det.songs||[])[0]; if (s) sname = s.name; } catch(e) {}
+      lines.push("点赞乐评 成功 " + done + "/7 歌曲：" + sname);
     }
   } catch (e) { lines.push("点赞乐评 失败 " + e.message); }
 
