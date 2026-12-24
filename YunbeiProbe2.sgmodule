@@ -1,0 +1,9 @@
+#!name=云贝探查2
+#!desc=只记录云贝相关请求
+#!author=Vc
+
+[Script]
+云贝探查2 = type=http-request,pattern=^https?:\/\/interface\d?\.music\.163\.com\/x?e?api\/(new\/yunbei|pointmall|yunbei|usertool)\/,requires-body=0,timeout=10,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/YunbeiProbe2.js
+
+[MITM]
+hostname = %APPEND% interface3.music.163.com, interface.music.163.com, interface9.music.163.com
