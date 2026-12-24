@@ -221,17 +221,12 @@ async function run() {
   const _push = lines.push.bind(lines);
   lines.push = (...items) => { items.forEach((i) => console.log("[VIP] " + i)); return _push(...items); };
   await ensureCsrf(auth, lines);
-  try {
-    const list = await eapiPost(auth, "/api/vip-center-bff/task/list", {});
-    lines.push("任务列表 code=" + list.code);
-    const tasks = (list.data && (list.data.tasks || list.data.list)) || list.tasks || [];
-    lines.push(JSON.stringify(list).slice(0,2500));
-    tasks.forEach(t => lines.push((t.taskName||t.name||t.id) + " 状态" + (t.status ?? t.taskStatus ?? "?")));
-  } catch(e){ lines.push("列表失败 " + e.message); }
-  try {
-    const r = await weapiPost(auth, "https://music.163.com/weapi/vipnewcenter/app/level/task/reward/getall", {});
-    lines.push("一键领取 " + (r.code===200 ? "已完成" : "code=" + r.code + " " + (r.message||r.msg||"")));
-  } catch(e){ lines.push("领取失败 " + e.message); }
+  const act = async (name, fn) => { try { const r = await fn(); lines.push(name + " " + (r && r.code===200 ? "已完成" : "code=" + (r&&r.code))); } catch(e){ lines.push(name + " 失败 " + e.message); } };
+  await act("浏览会员中心", () => weapiPost(auth, "https://music.163.com/weapi/vipnewcenter/app/level/task/external", {type:1}));
+  await act("浏览云贝中心", () => weapiPost(auth, "https://music.163.com/weapi/usertool/yunbei/center/attention", {}));
+  await act("访问商城", () => weapiPost(auth, "https://music.163.com/weapi/yunbei/task/visit/mall", {}));
+  await act("分享歌曲", () => weapiPost(auth, "https://music.163.com/weapi/share/friends/resource", {type:"song", id:65528}));
+  await act("一键领取", () => weapiPost(auth, "https://music.163.com/weapi/vipnewcenter/app/level/task/reward/getall", {}));
   return { ok: true, lines };
 }
 async function doWork(auth, work, taskId, isExtra, lines) {
