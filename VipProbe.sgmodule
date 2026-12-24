@@ -1,6 +1,0 @@
-#!name= VIP探查
-#!desc= 抓VIP成长任务接口
-[Script]
-VIP探查 = type=http-request,pattern=^https://interface3?\.music\.163\.com/(x?e?api)/,requires-body=0,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/VipProbe.js
-[MITM]
-hostname = %APPEND% interface.music.163.com, interface3.music.163.com
