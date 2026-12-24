@@ -2,7 +2,7 @@
 #!desc= 网易云音乐全面净化(自定义)去广告@Yu9191
 #!system= ios
 #!category= 网易云音乐
-#!arguments= 隐藏底部标签开关↓:--,发现:0,漫游:1,笔记:0,关注:1,搜索:1,首页自定义名称:0,我的自定义名称:0,漫游自定义名称:0,笔记自定义名称:0,发现自定义名称:0,隐藏顶部标签开关↓:--,心动:1,音乐:0,播客:0,听书:0,活动Tab:0,隐藏首页卡片开关↓:--,问候语:0,每日推荐:0,推荐歌单:0,最近常听:0,音乐合伙人:0,雷达歌单:1,排行榜:0,推荐专属歌单:0,你的专属歌单:1,私房推荐歌曲:1,红心相似歌曲:1,合伙人任务开关↓:--,每日签到:1,会员签到:1,云贝签到:1,点赞乐评:1,配图笔记:1,合伙人打分:1
+#!arguments= 隐藏底部标签开关↓:--,发现:0,漫游:1,笔记:0,关注:1,搜索:1,首页自定义名称:0,我的自定义名称:0,漫游自定义名称:0,笔记自定义名称:0,发现自定义名称:0,隐藏顶部标签开关↓:--,心动:1,音乐:0,播客:0,听书:0,活动Tab:0,隐藏首页卡片开关↓:--,问候语:0,每日推荐:0,推荐歌单:0,最近常听:0,音乐合伙人:0,雷达歌单:1,排行榜:0,推荐专属歌单:0,你的专属歌单:1,私房推荐歌曲:1,红心相似歌曲:1,我的页自定义文字:Call me the bichi',合伙人任务开关↓:--,每日签到:1,会员签到:1,云贝签到:1,点赞乐评:1,配图笔记:1,合伙人打分:1
 #!arguments-desc= 底部Tab: 1=隐藏, 0=显示\n自定义名称: 留空则保持原名，填写则替换显示\n顶部Tab: 0=隐藏, 1=显示 (默认只留 心动 + 推荐)\n首页卡片: 1=显示, 0=隐藏\n合伙人任务开关: 1=开, 0=关（App内去广告设置页拨动优先）
 #!date= 2026-11-25
 #!icon= https://raw.githubusercontent.com/githubdulong/Script/master/BabyBackup/icons/netease.png
@@ -37,6 +37,9 @@
 
 # App 内设置页
 净化设置 = type=http-request,pattern=^https?:\/\/music\.163\.com\/wyy-settings,requires-body=0,timeout=20,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyPartnerAd.js
+
+# 我的页改字 (创作者中心右侧空格、AI图标透明、旁边文字空格、滚动文案自定义)
+我的页改字 = type=http-response,pattern=^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/x?e?api\/link\/scene\/show\/resource,requires-body=1,max-size=0,timeout=20,binary-body-mode=1,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyScene.js,argument={{{我的页自定义文字}}}
 
 # 合伙人任务开关保存
 合伙人任务开关 = type=http-request,pattern=^https?://music\.163\.com/partner-settings,timeout=10,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyPartnerTask.js
