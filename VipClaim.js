@@ -1,19 +1,4 @@
-/*
- * 网易云音乐合伙人任务 for Surge
- * 每日自动：签到 → 听歌上报(PLAY_END) → 评分(默认3星) → 评论(随评分同步)
- * 接口参考 ncmm / ncmp 的音乐合伙人流程：
- *   基础任务 GET  interface.music.163.com/api/music/partner/daily/task/get
- *   额外任务 GET  interface.music.163.com/api/music/partner/extra/wait/evaluate/work/list
- *   听歌上报 POST interface.music.163.com/weapi/partner/resource/interact/report
- *   评分评论 POST interface.music.163.com/weapi/music/partner/work/evaluate
- *   每日签到 POST music.163.com/weapi/point/dailyTask
- *   云贝签到 POST music.163.com/weapi/pointmall/user/sign
- * 参数（模块脚本 argument 可改）：score=3&extra=7&wait=8&comment=1
- *   score 评分星级 1-5；extra 额外任务上限(0-15)；wait 每首间隔秒；comment 0=不评论
- * 任务开关（开关版新增，默认全开，改 0 关闭）：signDaily 每日签到；signYunbei 云贝签到；
- *   note 发布配图笔记后删除；vip 黑胶乐签/会员打卡；rate 合伙人听歌打分带留言
- */
-
+/* VIP成长值一键领取 */
 const KEY_U = "PARTNER_MUSIC_U";
 const KEY_CSRF = "PARTNER_CSRF";
 const KEY_FULL = "PARTNER_FULL_COOKIE";
