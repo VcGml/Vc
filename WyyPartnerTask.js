@@ -28,10 +28,10 @@ const isPanel = typeof $argument === "string" && ($argument.indexOf("panel") >= 
 const SWITCH_KEY = "PARTNER_TASK_SWITCHES";
 const SWITCHES = [
   ["signDaily", "每日签到"],
+  ["vip", "会员签到"],
   ["signYunbei", "云贝签到"],
   ["like", "点赞乐评"],
   ["note", "发布配图笔记后删除"],
-  ["vip", "会员签到"],
   ["rate", "合伙人听歌打分带留言"],
 ];
 function readSwitches() {
@@ -226,10 +226,8 @@ async function run() {
 
   // 1) 签到（每日 + 云贝，已签到返回 -2 属正常）
   if (!CFG.signDaily) lines.push("每日签到 已关闭，跳过");
-  if (!CFG.signYunbei) lines.push("云贝签到 已关闭，跳过");
   for (const [name, url, payload] of [
     ...(CFG.signDaily ? [["每日签到", "https://music.163.com/weapi/point/dailyTask", { type: 0 }]] : []),
-    ...(CFG.signYunbei ? [["云贝签到", "https://music.163.com/weapi/pointmall/user/sign", {}]] : []),
   ]) {
     try {
       const r = await weapiPost(auth, url, payload);
@@ -238,6 +236,24 @@ async function run() {
   }
 
   if (CFG.signOnly) return { ok: true, lines };
+
+  // 1.6) 黑胶乐签打卡：先调打卡接口，再查今日打卡详情确认
+  if (!CFG.vip) lines.push("会员签到 已关闭，跳过");
+  else try {
+    const sign = await weapiPost(auth, "https://music.163.com/weapi/vip-center-bff/task/sign", {});
+    const detail = await eapiPost(auth, "/api/vipnewcenter/app/level/user/checkin/history/detail",
+      { signDayTime: Date.now(), type: 1 });
+    const ok = sign.code === 200 && detail.code === 200;
+    lines.push("会员签到 " + (ok ? "已打卡" :
+      "未打卡 code=" + sign.code + "/" + detail.code + " " + (sign.message || sign.msg || detail.message || detail.msg || "")));
+  } catch (e) { lines.push("会员签到 失败 " + e.message); }
+
+  if (!CFG.signYunbei) lines.push("云贝签到 已关闭，跳过");
+  else try {
+    const r = await weapiPost(auth, "https://music.163.com/weapi/pointmall/user/sign", {});
+    lines.push("云贝签到 " + (r.code === 200 ? "成功" : r.code === -2 ? "今日已签" : "code=" + r.code));
+  } catch (e) { lines.push("云贝签到 失败 " + e.message); }
+
 
   // 点赞乐评：红心歌曲随机一首，最新7条乐评点赞
   if (!CFG.like) lines.push("点赞乐评 已关闭，跳过");
@@ -328,17 +344,6 @@ async function run() {
     }
   } catch (e) { lines.push("发布带音乐笔记 失败 " + e.message); }
 
-
-  // 1.6) 黑胶乐签打卡：先调打卡接口，再查今日打卡详情确认
-  if (!CFG.vip) lines.push("会员签到 已关闭，跳过");
-  else try {
-    const sign = await weapiPost(auth, "https://music.163.com/weapi/vip-center-bff/task/sign", {});
-    const detail = await eapiPost(auth, "/api/vipnewcenter/app/level/user/checkin/history/detail",
-      { signDayTime: Date.now(), type: 1 });
-    const ok = sign.code === 200 && detail.code === 200;
-    lines.push("会员签到 " + (ok ? "已打卡" :
-      "未打卡 code=" + sign.code + "/" + detail.code + " " + (sign.message || sign.msg || detail.message || detail.msg || "")));
-  } catch (e) { lines.push("会员签到 失败 " + e.message); }
 
   if (CFG.debug) {
     lines.unshift("Cookie: MUSIC_U " + (auth.u ? "有(" + auth.u.length + "字符)" : "无") +
