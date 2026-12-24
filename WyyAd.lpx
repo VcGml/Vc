@@ -85,7 +85,7 @@ http-response ^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/x?e?api\/user\/f
 
 http-request ^https?:\/\/music\.163\.com\/wyy-settings script-path=https://raw.githubusercontent.com/githubdulong/Script/master/BabyBackup/NeteasemusicAd/wyyad.js, timeout=20, tag=净化设置, argument=LogLevel={LogLevel}
 
-http-response ^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/x?eapi\/(rep-agent\/(message\/recommend\/v2|bottom-guide\/config|activity\/task\/list|enter\/v2)|link\/scene\/show\/resource) script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyText.js, requires-body=true, binary-body-mode=true, timeout=20, tag=AI小助理改字
+http-response ^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/x?eapi\/(rep-agent\/(message\/recommend\/v2|bottom-guide\/config|activity\/task\/list|enter\/v2)|link\/scene\/show\/resource) script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyText.js?v=3, requires-body=true, binary-body-mode=true, timeout=20, tag=AI小助理改字
 
 [MitM]
 hostname = music.163.com, ipv4.music.163.com, interface.music.163.com, interface*.music.163.com
