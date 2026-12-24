@@ -39,7 +39,7 @@
 净化设置 = type=http-request,pattern=^https?:\/\/music\.163\.com\/wyy-settings,requires-body=0,timeout=20,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyPartnerAd12.js
 
 # 本地昵称显示
-图标解锁 = type=http-response,pattern=^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/x?eapi\/vipmall\/(album\/own\/status\/v2|albumproduct\/unlocked)|vipnewcenter\/app\/icon\/album,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyPartnerAd12.js,requires-body=true,binary-body-mode=true,timeout=20
+图标解锁 = type=http-response,pattern=^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/x?eapi\/(vipmall\/(album\/own\/status\/v2|albumproduct\/unlocked)|vipnewcenter\/app\/icon\/album),script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyPartnerAd12.js,requires-body=true,binary-body-mode=true,timeout=20
 本地昵称 = type=http-response,pattern=^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/x?e?api\/mine\/rn\/header\/info\/get,requires-body=1,max-size=0,timeout=20,binary-body-mode=1,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyPartnerAd12.js
 
 # 我的页改字 (创作者中心右侧空格、AI图标透明、旁边文字空格、滚动文案自定义)
