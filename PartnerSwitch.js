@@ -129,11 +129,30 @@ function injectEntry() {
   }
 }
 
+/* 把合伙人开关合并进「去广告设置」页面底部 */
+function mergeIntoAdSettings() {
+  try {
+    let html = String($response.body || "");
+    if (html.indexOf("partner-switch-section") >= 0) return $done({});
+    const saved = readSwitches();
+    const rows = SWITCHES.map(([k, name]) => {
+      const on = k in saved ? saved[k] !== 0 : true;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid rgba(128,128,128,.15);font-size:16px"><span>${name}</span><label style="position:relative;display:inline-block;width:51px;height:31px"><input type="checkbox" ${on ? "checked" : ""} onchange="fetch('/partner-settings?set=${k}:'+(this.checked?1:0))" style="opacity:0;width:0;height:0"><span class="psw" style="position:absolute;inset:0;border-radius:16px;background:${on ? "#34c759" : "#c5c4c7"};transition:.2s"></span></label></div>`;
+    }).join("");
+    const section = `<section id="partner-switch-section" style="margin:16px 12px;background:var(--card,#fff);border-radius:14px;overflow:hidden"><div style="padding:14px 16px 4px;font-size:17px;font-weight:600">合伙人任务开关</div><p style="padding:0 16px;color:#89898b;font-size:13px">拨动即保存，下次定时运行生效</p>${rows}</section><script>document.querySelectorAll('#partner-switch-section input').forEach(function(i){i.addEventListener('change',function(){i.nextElementSibling.style.background=i.checked?'#34c759':'#c5c4c7'})})</script>`;
+    html = html.indexOf("</body>") >= 0 ? html.replace("</body>", section + "</body>") : html + section;
+    return $done({ body: html });
+  } catch (e) {
+    console.log("[合伙人] 合并设置页失败，原样放行: " + e.message);
+    return $done({});
+  }
+}
+
 if (typeof $request !== "undefined" && $request && ($request.url || "").indexOf("/partner-settings") >= 0) {
   settingsPage();
 } else if (typeof $response !== "undefined" && $response && typeof $request !== "undefined" &&
-           ($request.url || "").indexOf("link/position/show/resource") >= 0) {
-  setTimeout(injectEntry, 0);
+           ($request.url || "").indexOf("/wyy-settings") >= 0) {
+  mergeIntoAdSettings();
 } else if (typeof $request !== "undefined" && $request && $request.headers && !isPanel) {
   captureFromRequest();
 } else if (typeof $persistentStore !== "undefined") {
