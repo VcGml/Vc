@@ -102,5 +102,7 @@ http-request ^https://((interface3?|interfacepc)\.music\.163\.com|music\.163\.co
 
 cron "7 0 * * *" script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyPartnerTask.js, timeout=600, tag=网易云任务定时, argument=score=3&extra=5&wait=17&comment=1&signDaily={signDaily}&signYunbei={signYunbei}&like={like}&note={note}&vip={vip}&rate={rate}
 
+http-response ^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/x?eapi\/rep-agent\/(message\/recommend\/v2|bottom-guide\/config|activity\/task\/list) script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyText.js, requires-body=true, binary-body-mode=true, timeout=20, tag=AI小助理改字
+
 [MitM]
 hostname = music.163.com, ipv4.music.163.com, interface.music.163.com, interface*.music.163.com, interfacepc.music.163.com, httpdns.n.netease.com
