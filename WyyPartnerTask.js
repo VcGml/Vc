@@ -29,6 +29,7 @@ const SWITCH_KEY = "PARTNER_TASK_SWITCHES";
 const SWITCHES = [
   ["signDaily", "每日签到"],
   ["signYunbei", "云贝签到"],
+  ["like", "点赞乐评"],
   ["note", "发布配图笔记后删除"],
   ["vip", "会员签到"],
   ["rate", "合伙人听歌打分带留言"],
@@ -49,6 +50,7 @@ function parseCfg(arg) {
     debug: arg.indexOf("debug") >= 0,
     signDaily: sw("signDaily"),
     signYunbei: sw("signYunbei"),
+    like: sw("like"),
     note: sw("note"),
     vip: sw("vip"),
     rate: sw("rate"),
@@ -236,6 +238,33 @@ async function run() {
   }
 
   if (CFG.signOnly) return { ok: true, lines };
+
+  // 点赞乐评：红心歌曲随机一首，最新7条乐评点赞
+  if (!CFG.like) lines.push("点赞乐评 已关闭，跳过");
+  else try {
+    const wp = async (url, payload) => { let last; for (let i=0;i<3;i++){ try{return await weapiPost(auth,url,payload);}catch(e){last=e;await sleep(2);} } throw last; };
+    const acc = await wp("https://music.163.com/weapi/w/nuser/account/get", {});
+    const uid = acc.profile && acc.profile.userId;
+    const ids = uid ? ((await wp("https://music.163.com/weapi/song/like/get", { uid })).ids || []) : [];
+    if (!ids.length) lines.push("点赞乐评 失败 没拿到红心歌曲");
+    else {
+      const songId = String(ids[Math.floor(Math.random() * ids.length)]);
+      const threadId = "R_SO_4_" + songId;
+      const cm = await wp("https://music.163.com/weapi/v1/resource/comments/" + threadId,
+        { rid: threadId, limit: 50, offset: 0, beforeTime: 0 });
+      const pool = (cm.comments || []).filter((c) => c && c.commentId && !c.liked);
+      const seen = new Set(); const uniq = pool.filter((c) => !seen.has(c.commentId) && seen.add(c.commentId));
+      uniq.sort((a,b) => (b.time||0) - (a.time||0));
+      let done = 0;
+      for (const c of uniq.slice(0, 7)) {
+        const r = await wp("https://music.163.com/weapi/v1/comment/like", { threadId, commentId: c.commentId });
+        if (r.code === 200) done++;
+        await sleep(2 + Math.floor(Math.random() * 3));
+      }
+      lines.push("点赞乐评 成功 " + done + "/7");
+    }
+  } catch (e) { lines.push("点赞乐评 失败 " + e.message); }
+
   // 1.5) 每日分享推荐一首歌曲（笔记写满20字），随后删除对应笔记
   if (!CFG.note) lines.push("发布配图笔记 已关闭，跳过");
   else try {
