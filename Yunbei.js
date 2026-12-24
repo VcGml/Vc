@@ -237,6 +237,7 @@ async function run() {
     ["待领任务", "/api/usertool/task/todo/query/v2"],
     ["云贝首页", "/api/new/yunbei/new/user/task/homepage/info"],
     ["金币中心", "/api/ad/listening/coin/center/coin/info"],
+    ["领取权益", "/api/ad/listening/rights/gain"],
   ]) {
     try { const r = await weapiPost(auth, "https://music.163.com/weapi" + path.replace(/^\/api/, ""), {}); lines.push(name + " code=" + (r && r.code) + " " + JSON.stringify(r.data || r).slice(0, 160)); }
     catch (e) { lines.push(name + " 失败 " + e.message); }
