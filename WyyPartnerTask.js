@@ -182,9 +182,10 @@ function savePair(cookieStr) {
   if (!u) return;
   const csrf = (String(cookieStr).match(/__csrf=([^;,\s]+)/) || [])[1];
   const old = $persistentStore.read(KEY_U) || "";
+  const oldFull = $persistentStore.read(KEY_FULL) || "";
+  if (u === old && oldFull.indexOf(u) >= 0) return;
   $persistentStore.write(u, KEY_U);
   // 只保留字段最全的那份 Cookie，避免短 Cookie 覆盖掉 App 的设备标识
-  const oldFull = $persistentStore.read(KEY_FULL) || "";
   if (String(cookieStr).length > 60 &&
       (oldFull.indexOf(u) < 0 || String(cookieStr).length >= oldFull.length))
     $persistentStore.write(String(cookieStr), KEY_FULL);
