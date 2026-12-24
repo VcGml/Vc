@@ -30,7 +30,7 @@ const SWITCHES = [
   ["signDaily", "每日签到"],
   ["signYunbei", "云贝签到"],
   ["note", "发布配图笔记后删除"],
-  ["vip", "会员签到"],
+  ["vip", "黑胶乐签/会员打卡"],
   ["rate", "合伙人听歌打分带留言"],
 ];
 function readSwitches() {
@@ -299,15 +299,15 @@ async function run() {
 
 
   // 1.6) 黑胶乐签打卡：先调打卡接口，再查今日打卡详情确认
-  if (!CFG.vip) lines.push("会员签到 已关闭，跳过");
+  if (!CFG.vip) lines.push("黑胶乐签/会员 已关闭，跳过");
   else try {
     const sign = await weapiPost(auth, "https://music.163.com/weapi/vip-center-bff/task/sign", {});
     const detail = await eapiPost(auth, "/api/vipnewcenter/app/level/user/checkin/history/detail",
       { signDayTime: Date.now(), type: 1 });
     const ok = sign.code === 200 && detail.code === 200;
-    lines.push("会员签到 " + (ok ? "已打卡" :
+    lines.push("黑胶乐签/会员 " + (ok ? "已打卡" :
       "未打卡 code=" + sign.code + "/" + detail.code + " " + (sign.message || sign.msg || detail.message || detail.msg || "")));
-  } catch (e) { lines.push("会员签到 失败 " + e.message); }
+  } catch (e) { lines.push("黑胶乐签/会员 失败 " + e.message); }
 
   if (CFG.debug) {
     lines.unshift("Cookie: MUSIC_U " + (auth.u ? "有(" + auth.u.length + "字符)" : "无") +
