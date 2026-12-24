@@ -30,8 +30,8 @@ const SWITCHES = [
   ["signDaily", "每日签到"],
   ["vip", "会员签到"],
   ["signYunbei", "云贝签到"],
+  ["note", "发布笔记"],
   ["like", "点赞乐评"],
-  ["note", "发布配图笔记后删除"],
   ["rate", "合伙人听歌打分带留言"],
 ];
 function readSwitches() {
@@ -255,36 +255,8 @@ async function run() {
   } catch (e) { lines.push("云贝签到 失败 " + e.message); }
 
 
-  // 点赞乐评：红心歌曲随机一首，最新7条乐评点赞
-  if (!CFG.like) lines.push("点赞乐评 已关闭，跳过");
-  else try {
-    const wp = async (url, payload) => { let last; for (let i=0;i<3;i++){ try{return await weapiPost(auth,url,payload);}catch(e){last=e;await sleep(2);} } throw last; };
-    const acc = await wp("https://music.163.com/weapi/w/nuser/account/get", {});
-    const uid = acc.profile && acc.profile.userId;
-    const ids = uid ? ((await wp("https://music.163.com/weapi/song/like/get", { uid })).ids || []) : [];
-    if (!ids.length) lines.push("点赞乐评 失败 没拿到红心歌曲");
-    else {
-      const songId = String(ids[Math.floor(Math.random() * ids.length)]);
-      const threadId = "R_SO_4_" + songId;
-      const cm = await wp("https://music.163.com/weapi/v1/resource/comments/" + threadId,
-        { rid: threadId, limit: 50, offset: 0, beforeTime: 0 });
-      const pool = (cm.comments || []).filter((c) => c && c.commentId && !c.liked);
-      const seen = new Set(); const uniq = pool.filter((c) => !seen.has(c.commentId) && seen.add(c.commentId));
-      uniq.sort((a,b) => (b.time||0) - (a.time||0));
-      let done = 0;
-      for (const c of uniq.slice(0, 7)) {
-        const r = await wp("https://music.163.com/weapi/v1/comment/like", { threadId, commentId: c.commentId });
-        if (r.code === 200) done++;
-        await sleep(2 + Math.floor(Math.random() * 3));
-      }
-      let sname = songId;
-      try { const det = await wp("https://music.163.com/weapi/v3/song/detail", { c: JSON.stringify([{ id: songId }]) }); const s = (det.songs||[])[0]; if (s) sname = s.name; } catch(e) {}
-      lines.push("点赞乐评 已完成 " + done + "/7 歌曲：" + sname);
-    }
-  } catch (e) { lines.push("点赞乐评 失败 " + e.message); }
-
   // 1.5) 每日分享推荐一首歌曲（笔记写满20字），随后删除对应笔记
-  if (!CFG.note) lines.push("发布配图笔记 已关闭，跳过");
+  if (!CFG.note) lines.push("发布笔记 已关闭，跳过");
   else try {
     const note = "今日推荐这首歌给大家，旋律动听歌词走心，越听越有感觉，值得单曲循环一整天。";
     let songId = "65528";
@@ -319,8 +291,7 @@ async function run() {
         sharePayload);
     let eid = (ev.event && (ev.event.id || ev.event.eventId)) || ev.id || ev.eventId ||
               (ev.data && (ev.data.id || ev.data.eventId));
-    lines.push("发布带音乐笔记 " + (ev.code === 200 ? "已完成" : "code=" + ev.code + " " + (ev.message || ev.msg || "")) +
-               " 笔记" + note.length + "字");
+    lines.push("发布笔记 " + (ev.code === 200 ? "已完成" : "code=" + ev.code + " " + (ev.message || ev.msg || "")));
     if (!eid && ev.code === 200) {
       // 发布成功但没拿到 id：查自己最新动态，删掉刚发的这条，避免笔记残留
       try {
@@ -342,7 +313,7 @@ async function run() {
         del = await weapiPost(auth, "https://music.163.com/weapi/event/delete", { id: eid });
       lines.push("删除笔记 " + (del.code === 200 ? "已完成" : "code=" + del.code));
     }
-  } catch (e) { lines.push("发布带音乐笔记 失败 " + e.message); }
+  } catch (e) { lines.push("发布笔记 失败 " + e.message); }
 
 
   if (CFG.debug) {
@@ -357,7 +328,35 @@ async function run() {
     return { ok: true, lines };
   }
 
-  if (!CFG.rate) { lines.push("合伙人打分 已关闭，跳过"); return { ok: true, lines }; }
+
+  // 点赞乐评：红心歌曲随机一首，最新7条乐评点赞
+  if (!CFG.like) lines.push("点赞乐评 已关闭，跳过");
+  else try {
+    const wp = async (url, payload) => { let last; for (let i=0;i<3;i++){ try{return await weapiPost(auth,url,payload);}catch(e){last=e;await sleep(2);} } throw last; };
+    const acc = await wp("https://music.163.com/weapi/w/nuser/account/get", {});
+    const uid = acc.profile && acc.profile.userId;
+    const ids = uid ? ((await wp("https://music.163.com/weapi/song/like/get", { uid })).ids || []) : [];
+    if (!ids.length) lines.push("点赞乐评 失败 没拿到红心歌曲");
+    else {
+      const songId = String(ids[Math.floor(Math.random() * ids.length)]);
+      const threadId = "R_SO_4_" + songId;
+      const cm = await wp("https://music.163.com/weapi/v1/resource/comments/" + threadId,
+        { rid: threadId, limit: 50, offset: 0, beforeTime: 0 });
+      const pool = (cm.comments || []).filter((c) => c && c.commentId && !c.liked);
+      const seen = new Set(); const uniq = pool.filter((c) => !seen.has(c.commentId) && seen.add(c.commentId));
+      uniq.sort((a,b) => (b.time||0) - (a.time||0));
+      let done = 0;
+      for (const c of uniq.slice(0, 7)) {
+        const r = await wp("https://music.163.com/weapi/v1/comment/like", { threadId, commentId: c.commentId });
+        if (r.code === 200) done++;
+        await sleep(2 + Math.floor(Math.random() * 3));
+      }
+      let sname = songId;
+      try { const det = await wp("https://music.163.com/weapi/v3/song/detail", { c: JSON.stringify([{ id: songId }]) }); const s = (det.songs||[])[0]; if (s) sname = s.name; } catch(e) {}
+      lines.push("点赞乐评 已完成 " + done + "/7 歌曲：" + sname);
+    }
+  } catch (e) { lines.push("点赞乐评 失败 " + e.message); }
+  if (!CFG.rate) { lines.push("合伙人评分 已关闭"); return { ok: true, lines }; }
 
   // 2) 基础任务：听歌 + 评分 + 评论
   const daily = await apiGet(auth, HOST + "/api/music/partner/daily/task/get");
