@@ -230,6 +230,17 @@ async function run() {
     if (Array.isArray(tasks)) for (const t of tasks.slice(0, 30))
       lines.push("任务 " + (t.taskName || t.name || t.title || t.taskId || "?") + " 状态" + (t.status ?? t.taskStatus ?? "?"));
   } catch (e) { lines.push("任务列表 失败 " + e.message); }
+  // 看视频阶段 / 预约信息 / 任务待领v2
+  for (const [name, path] of [
+    ["看视频阶段", "/api/ad/listening/new/yunbei/homepage/stage/info"],
+    ["预约信息", "/api/new/yunbei/activity/reserve/info"],
+    ["待领任务", "/api/usertool/task/todo/query/v2"],
+    ["云贝首页", "/api/new/yunbei/new/user/task/homepage/info"],
+  ]) {
+    try { const r = await xeapiPost(auth, path, {}); lines.push(name + " code=" + r.code + " " + JSON.stringify(r.data || r).slice(0, 160)); }
+    catch (e) { lines.push(name + " 失败 " + e.message); }
+    await sleep(1);
+  }
   // 分享歌曲 / 浏览会员中心 / 访问商城
   for (const [name, path, payload] of [
     ["分享歌曲", "/weapi/share/friends/resource", { type: "song", id: "65528", msg: "" }],
@@ -299,6 +310,25 @@ async function doWork(auth, work, taskId, isExtra, lines) {
 
 /* App 捕获的 Cookie 常缺 __csrf，weapi 会因此失败；先访问网页版补齐 */
 
+function xeapiPost(auth, apiPath, payload) {
+  const header = { os: "iOS", appver: "9.1.65", osver: "18.0", requestId: String(Date.now()) };
+  if (auth.u) header.MUSIC_U = auth.u;
+  const text = JSON.stringify(Object.assign({}, payload || {}, { header }));
+  const digest = md5("nobody" + apiPath + "use" + text + "md5forencrypt");
+  const data = apiPath + "-36cd479b6b5-" + text + "-36cd479b6b5-" + digest;
+  const params = bytesToHex(aesEcbEncrypt(utf8Bytes(data), utf8Bytes("e82ckenh8dichen8"))).toUpperCase();
+  return new Promise((resolve, reject) => {
+    $httpClient.post({
+      url: "https://interface3.music.163.com/xeapi" + apiPath.replace(/^\/api/, ""),
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "Cookie": auth.cookie,
+                 "User-Agent": "NeteaseMusic/9.1.65 (iPhone; iOS 18.0; Scale/3.00)", "Referer": "https://music.163.com/" },
+      body: "params=" + params, timeout: 20,
+    }, (err, resp, body) => {
+      if (err) return reject(new Error(String(err)));
+      try { resolve(JSON.parse(body)); } catch (e) { reject(new Error("响应非JSON " + String(body).slice(0, 80))); }
+    });
+  });
+}
 function eapiPost(auth, apiPath, payload) {
   const header = { os: "iOS", appver: "9.1.65", osver: "18.0", requestId: String(Date.now()) };
   if (auth.u) header.MUSIC_U = auth.u;
