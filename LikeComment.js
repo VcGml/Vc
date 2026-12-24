@@ -5,27 +5,28 @@
 const KEY_U="PARTNER_MUSIC_U",KEY_CSRF="PARTNER_CSRF",KEY_FULL="PARTNER_FULL_COOKIE";
 const sleep=(s)=>new Promise(r=>setTimeout(r,s*1000));
 function getAuth(){const u=$persistentStore.read(KEY_U)||"",csrf=$persistentStore.read(KEY_CSRF)||"",full=$persistentStore.read(KEY_FULL)||"";let cookie=full&&full.indexOf(u)>=0?full:(u?"MUSIC_U="+u:"");if(cookie&&csrf&&cookie.indexOf("__csrf=")<0)cookie+="; __csrf="+csrf;return{u,csrf,cookie};}
+async function wp(auth,url,payload){let last;for(let i=0;i<3;i++){try{return await weapiPost(auth,url,payload);}catch(e){last=e;await sleep(2);}}throw last;}
 async function run(){
  const auth=getAuth();const lines=[];
  const push=(s)=>{lines.push(s);console.log("[点赞乐评] "+s);};
  if(!auth.u){push("还没有 Cookie，打开一次网易云 App");return lines;}
- await ensureCsrf(auth,lines);
- const acc=await weapiPost(auth,"https://music.163.com/weapi/w/nuser/account/get",{});
+ try{await ensureCsrf(auth,lines);}catch(e){}
+ const acc=await wp(auth,"https://music.163.com/weapi/w/nuser/account/get",{});
  const uid=acc.profile&&acc.profile.userId;
- const ids=uid?((await weapiPost(auth,"https://music.163.com/weapi/song/like/get",{uid})).ids||[]):[];
+ const ids=uid?((await wp(auth,"https://music.163.com/weapi/song/like/get",{uid})).ids||[]):[];
  if(!ids.length){push("没拿到红心歌曲");return lines;}
  const songId=String(ids[Math.floor(Math.random()*ids.length)]);
  let name=songId;
- try{const det=await weapiPost(auth,"https://music.163.com/weapi/v3/song/detail",{c:JSON.stringify([{id:songId}])});const s=(det.songs||[])[0];if(s)name=s.name;}catch(e){}
+ try{const det=await wp(auth,"https://music.163.com/weapi/v3/song/detail",{c:JSON.stringify([{id:songId}])});const s=(det.songs||[])[0];if(s)name=s.name;}catch(e){}
  push("随机红心歌曲："+name);
  const threadId="R_SO_4_"+songId;
- const cm=await weapiPost(auth,"https://music.163.com/weapi/v1/resource/comments/"+threadId,{rid:threadId,limit:50,offset:0,beforeTime:0});
+ const cm=await wp(auth,"https://music.163.com/weapi/v1/resource/comments/"+threadId,{rid:threadId,limit:50,offset:0,beforeTime:0});
  const pool=(cm.hotComments||[]).concat(cm.comments||[]).filter(c=>c&&c.commentId&&!c.liked);
  const seen=new Set(),uniq=pool.filter(c=>!seen.has(c.commentId)&&seen.add(c.commentId));
  uniq.sort(()=>Math.random()-0.5);
  let done=0;
  for(const c of uniq.slice(0,7)){
-   const r=await weapiPost(auth,"https://music.163.com/weapi/v1/comment/like",{threadId,commentId:c.commentId});
+   const r=await wp(auth,"https://music.163.com/weapi/v1/comment/like",{threadId,commentId:c.commentId});
    if(r.code===200)done++;else push("一条失败 code="+r.code);
    await sleep(2+Math.floor(Math.random()*3));
  }
