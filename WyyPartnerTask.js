@@ -231,7 +231,7 @@ async function run() {
   ]) {
     try {
       const r = await weapiPost(auth, url, payload);
-      lines.push(name + " " + (r.code === 200 ? "成功" : r.code === -2 ? "今日已签" : "code=" + r.code));
+      lines.push(name + " " + (r.code === 200 ? "已完成" : r.code === -2 ? "今日已签" : "code=" + r.code));
     } catch (e) { lines.push(name + " 失败 " + e.message); }
   }
 
@@ -244,14 +244,14 @@ async function run() {
     const detail = await eapiPost(auth, "/api/vipnewcenter/app/level/user/checkin/history/detail",
       { signDayTime: Date.now(), type: 1 });
     const ok = sign.code === 200 && detail.code === 200;
-    lines.push("会员签到 " + (ok ? "已打卡" :
+    lines.push("会员签到 " + (ok ? "已完成" :
       "未打卡 code=" + sign.code + "/" + detail.code + " " + (sign.message || sign.msg || detail.message || detail.msg || "")));
   } catch (e) { lines.push("会员签到 失败 " + e.message); }
 
   if (!CFG.signYunbei) lines.push("云贝签到 已关闭，跳过");
   else try {
     const r = await weapiPost(auth, "https://music.163.com/weapi/pointmall/user/sign", {});
-    lines.push("云贝签到 " + (r.code === 200 ? "成功" : r.code === -2 ? "今日已签" : "code=" + r.code));
+    lines.push("云贝签到 " + (r.code === 200 ? "已完成" : r.code === -2 ? "今日已签" : "code=" + r.code));
   } catch (e) { lines.push("云贝签到 失败 " + e.message); }
 
 
@@ -279,7 +279,7 @@ async function run() {
       }
       let sname = songId;
       try { const det = await wp("https://music.163.com/weapi/v3/song/detail", { c: JSON.stringify([{ id: songId }]) }); const s = (det.songs||[])[0]; if (s) sname = s.name; } catch(e) {}
-      lines.push("点赞乐评 成功 " + done + "/7 歌曲：" + sname);
+      lines.push("点赞乐评 已完成 " + done + "/7 歌曲：" + sname);
     }
   } catch (e) { lines.push("点赞乐评 失败 " + e.message); }
 
@@ -319,7 +319,7 @@ async function run() {
         sharePayload);
     let eid = (ev.event && (ev.event.id || ev.event.eventId)) || ev.id || ev.eventId ||
               (ev.data && (ev.data.id || ev.data.eventId));
-    lines.push("发布带音乐笔记 " + (ev.code === 200 ? "成功" : "code=" + ev.code + " " + (ev.message || ev.msg || "")) +
+    lines.push("发布带音乐笔记 " + (ev.code === 200 ? "已完成" : "code=" + ev.code + " " + (ev.message || ev.msg || "")) +
                " 笔记" + note.length + "字");
     if (!eid && ev.code === 200) {
       // 发布成功但没拿到 id：查自己最新动态，删掉刚发的这条，避免笔记残留
@@ -340,7 +340,7 @@ async function run() {
       let del = await eapiPost(auth, "/api/event/delete", { id: eid });
       if (del.code !== 200)
         del = await weapiPost(auth, "https://music.163.com/weapi/event/delete", { id: eid });
-      lines.push("删除笔记 " + (del.code === 200 ? "成功" : "code=" + del.code));
+      lines.push("删除笔记 " + (del.code === 200 ? "已完成" : "code=" + del.code));
     }
   } catch (e) { lines.push("发布带音乐笔记 失败 " + e.message); }
 
