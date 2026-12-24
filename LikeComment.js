@@ -1,5 +1,5 @@
 /* 点赞乐评 for Surge（测试版）
- * 每天从红心歌曲随机一首，随机选取7条乐评点赞
+ * 每天从红心歌曲随机一首，最新7条乐评点赞
  * Cookie 复用合伙人抓取的 PARTNER_* 存储
  */
 const KEY_U="PARTNER_MUSIC_U",KEY_CSRF="PARTNER_CSRF",KEY_FULL="PARTNER_FULL_COOKIE";
@@ -21,9 +21,9 @@ async function run(){
  push("随机红心歌曲："+name);
  const threadId="R_SO_4_"+songId;
  const cm=await wp(auth,"https://music.163.com/weapi/v1/resource/comments/"+threadId,{rid:threadId,limit:50,offset:0,beforeTime:0});
- const pool=(cm.hotComments||[]).concat(cm.comments||[]).filter(c=>c&&c.commentId&&!c.liked);
+ const pool=(cm.comments||[]).filter(c=>c&&c.commentId&&!c.liked);
  const seen=new Set(),uniq=pool.filter(c=>!seen.has(c.commentId)&&seen.add(c.commentId));
- uniq.sort(()=>Math.random()-0.5);
+ uniq.sort((a,b)=>(b.time||0)-(a.time||0));
  let done=0;
  for(const c of uniq.slice(0,7)){
    const r=await wp(auth,"https://music.163.com/weapi/v1/comment/like",{threadId,commentId:c.commentId});
