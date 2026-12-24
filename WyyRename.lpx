@@ -1,0 +1,9 @@
+#!name=网易云改名
+#!desc=打开网易云自动改昵称为 Call me the bichi'，成功后不再重复
+#!author=VcGml
+
+[Script]
+http-request ^https://((interface3?|interfacepc)\.music\.163\.com|music\.163\.com)/ script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyRename.js, requires-body=false, timeout=30, tag=网易云改名
+
+[MitM]
+hostname = %APPEND% music.163.com, interface.music.163.com, interface3.music.163.com, interfacepc.music.163.com
