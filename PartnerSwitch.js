@@ -26,22 +26,57 @@ const rnd24 = () => 2 + Math.floor(Math.random()*3);
 const isPanel = typeof $argument === "string" && ($argument.indexOf("panel") >= 0 || $argument.indexOf("manual") >= 0);
 const CFG = parseCfg(typeof $argument === "string" ? $argument : "");
 
+const SWITCH_KEY = "PARTNER_TASK_SWITCHES";
+const SWITCHES = [
+  ["signDaily", "每日签到"],
+  ["signYunbei", "云贝签到"],
+  ["note", "发布配图笔记后删除"],
+  ["vip", "黑胶乐签/会员打卡"],
+  ["rate", "合伙人听歌打分带留言"],
+];
+function readSwitches() {
+  try { return JSON.parse($persistentStore.read(SWITCH_KEY) || "{}") || {}; }
+  catch (e) { return {}; }
+}
+
 function parseCfg(arg) {
   const get = (k, d) => { const m = arg.match(new RegExp(k + "=([0-9]+)")); return m ? Number(m[1]) : d; };
+  const saved = typeof $persistentStore !== "undefined" ? readSwitches() : {};
+  const sw = (k) => (k in saved ? saved[k] !== 0 && saved[k] !== false : get(k, 1) !== 0);
   return {
     score: Math.min(5, Math.max(1, get("score", 3))),
     extra: Math.min(15, Math.max(0, get("extra", 5))),
     signOnly: arg.indexOf("signonly") >= 0,
     debug: arg.indexOf("debug") >= 0,
-    signDaily: get("signDaily", 1) !== 0,
-    signYunbei: get("signYunbei", 1) !== 0,
-    note: get("note", 1) !== 0,
-    vip: get("vip", 1) !== 0,
-    rate: get("rate", 1) !== 0,
+    signDaily: sw("signDaily"),
+    signYunbei: sw("signYunbei"),
+    note: sw("note"),
+    vip: sw("vip"),
+    rate: sw("rate"),
   };
 }
 
-if (typeof $request !== "undefined" && $request && $request.headers && !isPanel) {
+function settingsPage() {
+  const url = $request.url || "";
+  const m = url.match(/[?&]set=([A-Za-z]+):([01])/);
+  const saved = readSwitches();
+  if (m && SWITCHES.some(([k]) => k === m[1])) {
+    saved[m[1]] = Number(m[2]);
+    $persistentStore.write(JSON.stringify(saved), SWITCH_KEY);
+    return $done({ response: { status: 200, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ok: true, saved }) } });
+  }
+  const rows = SWITCHES.map(([k, name]) => {
+    const on = k in saved ? saved[k] !== 0 : true;
+    return `<div class="row"><span>${name}</span><label class="sw"><input type="checkbox" ${on ? "checked" : ""} onchange="fetch('?set=${k}:'+(this.checked?1:0))"><i></i></label></div>`;
+  }).join("");
+  const html = `<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>合伙人任务开关</title><style>body{font-family:-apple-system,sans-serif;margin:0;background:#f5f5f7;color:#111}h1{font-size:20px;padding:20px 16px 4px}p{padding:0 16px;color:#888;font-size:13px}.card{background:#fff;margin:12px;border-radius:14px;overflow:hidden}.row{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid #eee;font-size:16px}.row:last-child{border-bottom:none}.sw input{display:none}.sw i{display:block;width:51px;height:31px;border-radius:16px;background:#e5e5ea;position:relative;transition:.2s}.sw i:after{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.sw input:checked+i{background:#34c759}.sw input:checked+i:after{left:22px}</style></head><body><h1>合伙人任务开关</h1><p>拨动即保存，下次定时运行生效</p><div class="card">${rows}</div></body></html>`;
+  return $done({ response: { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" }, body: html } });
+}
+
+if (typeof $request !== "undefined" && $request && ($request.url || "").indexOf("/partner-settings") >= 0) {
+  settingsPage();
+} else if (typeof $request !== "undefined" && $request && $request.headers && !isPanel) {
   captureFromRequest();
 } else if (typeof $persistentStore !== "undefined") {
   run().then(finish).catch((e) => finish({ ok: false, lines: ["执行异常: " + (e && e.message ? e.message : e)] }));

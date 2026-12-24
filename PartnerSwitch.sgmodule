@@ -6,6 +6,7 @@
 #!arguments-desc=signDaily: 每日签到开关，1开0关\nsignYunbei: 云贝签到开关，1开0关\nnote: 发布配图笔记后删除开关，1开0关\nvip: 黑胶乐签/会员打卡开关，1开0关\nrate: 合伙人听歌打分带留言开关，1开0关
 
 [Script]
+合伙人任务开关 = type=http-request,pattern=^https?://music\.163\.com/partner-settings,timeout=10,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/PartnerSwitch.js
 音乐合伙人_获取Cookie = type=http-request,pattern=^https://((interface3?|interfacepc)\.music\.163\.com|music\.163\.com)/,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/PartnerSwitch.js,timeout=10
 音乐合伙人_定时 = type=cron,cronexp="10 8 * * *",script-path=https://raw.githubusercontent.com/VcGml/Vc/main/PartnerSwitch.js,timeout=600,wake-system=1,argument=score=3&extra=5&wait=17&comment=1&signDaily={{{signDaily}}}&signYunbei={{{signYunbei}}}&note={{{note}}}&vip={{{vip}}}&rate={{{rate}}}
 
