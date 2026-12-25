@@ -1,0 +1,9 @@
+#!name=网易云去经典模式测试
+#!desc=侧边栏底部去掉经典模式，设置保留。测试版未验证，不动WyyPartner定版13
+#!category=网易云
+
+[Script]
+去经典模式 = type=http-response,pattern=^https?:\/\/(ipv4|interface\d?)\.music\.163\.com\/x?e?api\/(link\/position\/show\/resource|link\/scene\/show\/resource|mine\/rn\/header\/info\/get),requires-body=1,max-size=0,timeout=20,binary-body-mode=1,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyNoClassic.js
+
+[MITM]
+hostname = %APPEND% interface.music.163.com, interface3.music.163.com, interface9.music.163.com, ipv4.music.163.com, music.163.com
