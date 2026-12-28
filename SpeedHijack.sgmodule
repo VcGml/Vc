@@ -1,0 +1,6 @@
+#!name= 测速劫持
+#!desc= 华为测速本地204，延迟假低
+#!system= ios
+
+[Map Local]
+^http://connectivitycheck\.platform\.hicloud\.com/generate_204 data-type=text data="" status-code=204
