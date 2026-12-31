@@ -26,6 +26,7 @@ const rnd24 = () => 2 + Math.floor(Math.random()*3);
 const isPanel = typeof $argument === "string" && ($argument.indexOf("panel") >= 0 || $argument.indexOf("manual") >= 0);
 
 const SWITCH_KEY = "PARTNER_TASK_SWITCHES";
+const RESULT_KEY = "PARTNER_LAST_RESULT";
 const SWITCHES = [
   ["signDaily", "每日签到"],
   ["vip", "会员签到"],
@@ -158,12 +159,32 @@ if (typeof $request !== "undefined" && $request && ($request.url || "").indexOf(
   mergeIntoAdSettings();
 } else if (typeof $request !== "undefined" && $request && $request.headers && !isPanel) {
   captureFromRequest();
+} else if (typeof $argument === "string" && $argument.indexOf("panelview") >= 0) {
+  // 面板只读上次存的结果，不跑任务
+  let saved = null;
+  try { saved = JSON.parse($persistentStore.read(RESULT_KEY) || "null"); } catch (e) {}
+  if (saved && saved.lines && saved.lines.length) {
+    const d = new Date(saved.time);
+    const when = (d.getMonth() + 1) + "月" + d.getDate() + "日 " +
+      String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    $done({ title: "网易云签到", content: when + "\n" + saved.lines.join("\n"),
+            icon: saved.ok ? "checkmark.circle" : "exclamationmark.triangle",
+            "icon-color": saved.ok ? "#34C759" : "#FF9500" });
+  } else {
+    $done({ title: "网易云签到", content: "还没有记录，等凌晨 00:07 跑完就有",
+            icon: "clock", "icon-color": "#8E8E93" });
+  }
 } else if (typeof $persistentStore !== "undefined") {
   run().then(finish).catch((e) => finish({ ok: false, lines: ["执行异常: " + (e && e.message ? e.message : e)] }));
 }
 
 function finish(result) {
   const text = result.lines.join("\n");
+  // 存一份结果给面板读（不存 Cookie 行）
+  try {
+    $persistentStore.write(JSON.stringify({ time: Date.now(), ok: result.ok,
+      lines: result.lines.filter((l) => l.indexOf("Cookie 字段") !== 0) }), RESULT_KEY);
+  } catch (e) {}
   console.log("[" + TITLE + "] " + text);
   if (isPanel) {
     if (typeof $notification !== "undefined")

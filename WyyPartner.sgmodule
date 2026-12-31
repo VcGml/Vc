@@ -51,6 +51,12 @@
 # 合伙人定时任务
 音乐合伙人_定时 = type=cron,cronexp="7 0 * * *",script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyPartnerTask.js,timeout=600,wake-system=1,argument=score=3&extra=5&wait=17&comment=1&signDaily={{{每日签到}}}&signYunbei={{{云贝签到}}}&like={{{点赞乐评}}}&note={{{配图笔记}}}&vip={{{会员签到}}}&rate={{{合伙人打分}}}
 
+# 签到结果面板（只读上次存的结果，不跑任务）
+网易云签到面板 = type=generic,timeout=10,script-path=https://raw.githubusercontent.com/VcGml/Vc/main/WyyPartnerTask.js,argument=panelview
+
+[Panel]
+网易云签到 = script-name=网易云签到面板,update-interval=3600
+
 [Rule]
 DOMAIN,iadmusicmat.music.126.net,REJECT-NO-DROP
 DOMAIN,iadmat.nosdn.127.net,REJECT-NO-DROP
